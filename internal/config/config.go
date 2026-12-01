@@ -23,8 +23,8 @@ import (
 )
 
 const (
-	DXVKVersion      = "3.1"
-	DXVKSarekVersion = "Sarek-1.11.0-async"
+	DXVKVersion      = "3.2"
+	DXVKSarekVersion = "Sarek-1.12.0-dyasync"
 	WebViewVersion   = "144.0.3719.92"
 
 	DesktopsResolution = "1814x1024"

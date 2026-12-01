@@ -40,6 +40,8 @@ type bootstrapper struct {
 
 	// amount of Roblox processes that are open
 	count uint
+	// special counter when roblox installation is corrupt
+	reset bool
 
 	rp *studiorpc.StudioRPC
 }
@@ -161,6 +163,32 @@ func (b *bootstrapper) handleRobloxLog(line string) {
 		slog.Warn("New studio instance ran!")
 		b.count++
 		return
+	case strings.Contains(line, "Asset folder path"):
+		// This message within the roblox binary only appears when
+		// the path is missing.
+		//
+		// Unfortunately, this does not cover missing DLLs if it occurs,
+		// which can happen due to invalid DLL overrides.
+		if b.reset {
+			// bail out, prevent endless looping if it happens
+			return
+		}
+
+		b.reset = true
+
+		// Hold before kill to avoid application closure on upcoming
+		// main studio process closure
+		b.Hold()
+		b.pfx.Kill()
+		b.count = 0 // Prevent race condition by prefix kill guard
+		b.errThread(func() error {
+			// Reinstall studio by re-running the bootstrapper routine
+			if err := os.RemoveAll(dirs.Versions); err != nil {
+				return fmt.Errorf("remove corrupt: %w", err)
+			}
+			defer b.Release()
+			return b.run()
+		})
 	case strings.Contains(line, "RobloxCrashCounter report"):
 		// This error is already shown on an unexpected signal, but the
 		// CrashHandler may take over and override the exit status.

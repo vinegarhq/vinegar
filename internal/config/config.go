@@ -46,6 +46,7 @@ type Studio struct {
 	Renderer  string `toml:"renderer"`
 	Desktop   string `toml:"virtual_desktop"`
 	ForcedGpu string `toml:"gpu"`
+	AutoScale bool   `toml:"auto_scale"`
 
 	Launcher   string `toml:"launcher"`
 	DiscordRPC bool   `toml:"discord_rpc"`
@@ -105,6 +106,7 @@ func Default() (cfg *Config) {
 			WebView:    WebViewVersion,
 			GameMode:   true,
 			Renderer:   "DXVK",
+			AutoScale:  false,
 			Channel:    "",
 			DiscordRPC: true,
 			FFlags:     make(rbxbin.FFlags),

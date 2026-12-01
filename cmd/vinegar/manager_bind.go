@@ -139,6 +139,23 @@ func (m *manager) connectElements() {
 		}
 	})
 
+	auto := gutil.GetObject[adw.ExpanderRow](b, "dpi_row")
+	auto.SetEnableExpansion(!cfg.AutoScale)
+	scale := gutil.GetObject[adw.SpinRow](b, "dpi_spin")
+	scaleApply := gutil.GetObject[gtk.Button](b, "dpi_apply")
+	gutil.ConnectSignal(&scaleApply.Widget, "clicked", func() {
+		m.errThread(func() error {
+			if err := m.pfx.RegistryAdd(`HKEY_CURRENT_USER\Control Panel\Desktop`,
+				"LogPixels", uint32(scale.GetValue())); err != nil {
+				return fmt.Errorf("scale set: %w, err")
+			}
+			m.pfx.Kill() // DPI changes must apply instantly
+			return nil
+		})
+	})
+	signalSave(&auto.Widget, "notify::enable-expansion", func() {
+		cfg.AutoScale = !auto.GetExpanded()
+	})
 	simpleEntry("launcher_row", &cfg.Launcher)
 
 	simpleSwitch("discord_row", &cfg.DiscordRPC)

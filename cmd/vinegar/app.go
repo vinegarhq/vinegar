@@ -126,7 +126,7 @@ func (a *app) startup(_ gio.Application) {
 	// ChromeOS allocates 4GB [citation needed] for Crostini.
 	if sysinfo.Memory < 4*1024*1024 && !a.cfg.Debug {
 		a.showError(errors.New(L(
-			"This system does not meet the minimum requirements to run Roblox Studio." +
+			"This system does not meet the minimum requirements to run Roblox Studio. " +
 				"It is recommended to run Vinegar with sufficient memory and graphics.")))
 		return
 	}

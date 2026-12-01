@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"codeberg.org/puregotk/puregotk/v4/adw"
 	"codeberg.org/puregotk/puregotk/v4/glib"
 	"codeberg.org/puregotk/puregotk/v4/gtk"
+	. "github.com/pojntfx/go-gettext/pkg/i18n"
 	"github.com/sewnie/rbxbin"
 	"github.com/sewnie/wine"
 	"github.com/vinegarhq/vinegar/internal/dirs"
@@ -159,6 +161,13 @@ func (b *bootstrapper) handleRobloxLog(line string) {
 		slog.Warn("New studio instance ran!")
 		b.count++
 		return
+	case strings.Contains(line, "RobloxCrashCounter report"):
+		// This error is already shown on an unexpected signal, but the
+		// CrashHandler may take over and override the exit status.
+		//
+		// It is better to show this message on Wine crashing rather
+		// than the CrashHandler log entry..
+		b.showError(errors.New(L(msgUnexpectedExit)))
 	case strings.Contains(line, "About to exit the application"):
 		if b.count > 1 {
 			slog.Warn("Extra studio instance closed!")

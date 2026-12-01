@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -14,6 +15,9 @@ import (
 	"github.com/sewnie/wine"
 	"github.com/vinegarhq/vinegar/internal/gutil"
 )
+
+var msgUnexpectedExit = "Studio has been terminated or has exited unexpectedly," +
+	" possibly due to too much memory usage or an unexpected software fault."
 
 func (b *bootstrapper) commandPath() string {
 	return filepath.Join(b.dir, "RobloxStudioBeta.exe")
@@ -100,8 +104,11 @@ func (b *bootstrapper) execute(args ...string) error {
 
 	if cmd.ProcessState != nil && cmd.ProcessState.ExitCode() == -1 {
 		signal := cmd.ProcessState.Sys().(syscall.WaitStatus).Signal()
-		slog.Warn("Roblox was killed!", "signal", signal)
-		return nil
+		if signal != syscall.SIGINT {
+			return nil
+		}
+
+		return errors.New(L(msgUnexpectedExit))
 	}
 
 	return err

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -33,14 +34,16 @@ func (a *app) prepareWine() (bool, error) {
 	a.boot.message(L("Setting up Wine"), "first-time", firstRun)
 
 	if string(a.cfg.Studio.WineRoot) == dirs.WinePath {
+		cmd := a.pfx.Wine("")
 		stat, err := os.Stat(dirs.WinePath)
 		// Use the modified time of the Kombucha symlink as a "last checked"
 		// marker, and abort if the Wine executable is corrupt.
-		if err == nil && time.Now().Sub(stat.ModTime()) < updateCheck {
+		if err == nil && cmd.Err == nil &&
+			time.Now().Sub(stat.ModTime()) < updateCheck {
 			goto chicken
 		}
 
-		if err := a.updateWine("Latest"); err != nil {
+		if err := a.updateWine("Latest", cmd.Err != nil); err != nil {
 			return false, fmt.Errorf("dl: %w", err)
 		}
 
@@ -88,7 +91,7 @@ chicken:
 	return true, nil
 }
 
-func (a *app) updateWine(needle string) error {
+func (a *app) updateWine(needle string, force bool) error {
 	client := github.NewClient(nil)
 	ctx := context.Background()
 
@@ -113,7 +116,7 @@ func (a *app) updateWine(needle string) error {
 		if err != nil {
 			return fmt.Errorf("readlink: %w", err)
 		}
-		if filepath.Base(dir) == name {
+		if filepath.Base(dir) == name && !force {
 			log.Info("Wine build up to date")
 			return nil
 		}

@@ -129,7 +129,7 @@ func (a *app) newManager() *manager {
 				wineRow.SetSensitive(true)
 				wineRow.Remove(&spin.Widget)
 			})
-			return a.updateWine(sel.GetString())
+			return a.updateWine(sel.GetString(), false)
 		})
 	}
 	updateWine.ConnectClicked(&cnfcb)

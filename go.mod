@@ -1,26 +1,26 @@
 module github.com/vinegarhq/vinegar
 
-go 1.26
+go 1.26.0
 
 require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/adrg/xdg v0.5.3
 	github.com/otiai10/copy v1.14.1
-	golang.org/x/sync v0.21.0
+	golang.org/x/sync v0.25.0
 )
 
 require (
-	codeberg.org/puregotk/puregotk v0.0.0-20260512093256-2a5b38c3a1c6
+	codeberg.org/puregotk/puregotk v0.0.0-20261003054014-d92056b0aa41
 	github.com/altfoxie/drpc v0.0.0-20251029175103-30d5f68745fb
 	github.com/google/go-github/v80 v80.0.0
 	github.com/jaypipes/pcidb v1.1.1
-	github.com/lmittmann/tint v1.1.3
+	github.com/lmittmann/tint v1.2.1
 	github.com/pojntfx/go-gettext v0.4.2
 	github.com/sewnie/rbxbin v0.0.0-20260624173958-14ca138004f5
 	github.com/sewnie/rbxweb v0.0.0-20250923154144-a174c75bba5d
-	github.com/sewnie/wine v0.0.0-20260620154111-436144de12bd
-	github.com/ulikunitz/xz v0.5.15
-	golang.org/x/sys v0.46.0
+	github.com/sewnie/wine v0.0.0-20261201150613-b6549e9f8783
+	github.com/ulikunitz/xz v0.5.18
+	golang.org/x/sys v0.50.0
 )
 
 require (

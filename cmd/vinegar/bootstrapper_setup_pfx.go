@@ -32,7 +32,7 @@ func (b *bootstrapper) setupDXVK() error {
 	// DLL overrides to be present.
 	b.message(L("Checking DXVK"), "against", version)
 
-	installed, err := dxvk.DLLVersion(filepath.Join(b.dir, "d3d11.dll"))
+	installed, err := dxvk.DLLVersion(filepath.Join(dirs.Deployment, "d3d11.dll"))
 	var native string
 	if errors.Is(err, os.ErrNotExist) {
 		// DXVK is enabled, but is not currently installed for Studio.
@@ -121,7 +121,7 @@ install:
 			continue
 		}
 
-		name := filepath.Join(b.dir, filepath.Base(hdr.Name))
+		name := filepath.Join(dirs.Deployment, filepath.Base(hdr.Name))
 		slog.Debug("Installing DXVK DLL locally", "dest", name)
 
 		f, err := os.Create(name)

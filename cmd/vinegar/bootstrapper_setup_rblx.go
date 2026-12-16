@@ -12,7 +12,7 @@ import (
 
 	"github.com/sewnie/rbxbin"
 	"github.com/sewnie/rbxweb"
-	"github.com/sewnie/wine/peutil"
+	"github.com/vinegarhq/vinegar/internal/deployment"
 	"github.com/vinegarhq/vinegar/internal/dirs"
 	"github.com/vinegarhq/vinegar/internal/gutil"
 	"github.com/vinegarhq/vinegar/internal/netutil"
@@ -49,43 +49,61 @@ func (b *bootstrapper) updateDeployment() error {
 		b.info.SetLabel(b.bin.Channel)
 	})
 
-	b.dir = filepath.Join(dirs.Versions, b.bin.GUID)
-
 	slog.Info("Using Deployment",
 		"guid", b.bin.GUID, "channel", b.bin.Channel)
 
-	// commandPath resolves to the current version's executable path,
-	// which may or may not exist.
-	// Rather than checking the directory exists, check if the
-	// final executable exists. Vinegar currently downloads this
-	// package *last*, so if any form of corruptiong occured while
-	// installing Roblox, the executable would be missing or corrupt.
-	f, err := peutil.Open(b.commandPath())
-	if err == nil {
+	dd, err := deployment.New()
+	if err != nil {
+		err = fmt.Errorf("deployment: %w", err)
+
+		if !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("deployment data: %w", err)
+		}
+
+		// Deployment manifest does not exist, we are currently
+		// moving to the new deployment format
+		//
+		// It is way more work trying to move the previous
+		// deployment directory with how often Roblox updates
+		// Studio alongside A/B updates.
+		os.RemoveAll(dirs.Versions)
+
+		// Remove the deployment directory incase the manifest
+		// is missing to trigger force re-installation
+		os.RemoveAll(dirs.Deployment)
+	} else if dd.Version == b.bin.GUID {
 		stop()
-		f.Close()
 		b.message(L("Up to date"), "guid", b.bin.GUID)
 		return nil
+	} else {
+		err = os.ErrNotExist
+	}
+	if dd == nil {
+		dd = &deployment.DeploymentData{Version: b.bin.GUID}
 	}
 
 	b.message(L("Installing Studio"),
-		"new", b.bin.GUID, "reason", errors.Unwrap(err))
-	// Remove all other deployments
-	removeUniqueFiles(dirs.Versions, []string{b.bin.GUID})
+		"old", dd.Version,
+		"new", b.bin.GUID, "reason", err)
 
 	stop()
+
 	if err := os.MkdirAll(dirs.Downloads, 0o755); err != nil {
+		return fmt.Errorf("download create: %w", err)
+	}
+
+	if err := b.installDeployment(dd); err != nil {
 		return err
 	}
 
-	if err := b.installDeployment(); err != nil {
-		return err
+	if err := os.RemoveAll(dirs.Downloads); err != nil {
+		return fmt.Errorf("download rm: %w", err)
 	}
 
 	defer b.performing()()
 
 	b.message(L("Writing AppSettings"))
-	if err := rbxbin.WriteAppSettings(b.dir); err != nil {
+	if err := rbxbin.WriteAppSettings(dirs.Deployment); err != nil {
 		return fmt.Errorf("appsettings: %w", err)
 	}
 
@@ -104,7 +122,7 @@ func (b *bootstrapper) updateDeployment() error {
 	return nil
 }
 
-func (b *bootstrapper) installDeployment() error {
+func (b *bootstrapper) installDeployment(dd *deployment.DeploymentData) error {
 	stop := b.performing()
 	defer stop()
 
@@ -120,13 +138,6 @@ func (b *bootstrapper) installDeployment() error {
 		return fmt.Errorf("fetch packages: %w", err)
 	}
 
-	sums := make([]string, len(pkgs))
-	for _, pkg := range pkgs {
-		sums = append(sums, pkg.Checksum)
-	}
-	// Remove old cached downloads
-	removeUniqueFiles(dirs.Downloads, sums)
-
 	// Prioritize smaller files first, to have less pressure
 	// on network and extraction
 	//
@@ -141,13 +152,45 @@ func (b *bootstrapper) installDeployment() error {
 		return fmt.Errorf("fetch package dirs: %w", err)
 	}
 
+	b.message(L("Cleaning Packages"), "local", len(dd.Packages), "remote", len(pkgs))
+
+	for sum, pkg := range dd.Packages {
+		if i := slices.IndexFunc(pkgs, func(p rbxbin.Package) bool {
+			return p.Checksum == sum
+		}); i > 0 {
+			pkgs = append(pkgs[:i], pkgs[i+1:]...)
+			slog.Info("Package already installed", "name", pkg.Name)
+			continue
+		}
+		slog.Info("Removing package contents",
+			"name", pkg.Name, "files", len(pkg.Files))
+
+		for _, f := range pkg.Files {
+			if err := os.RemoveAll(filepath.Join(dirs.Deployment, f)); err != nil {
+				return fmt.Errorf("remove pkg %s: %w", pkg.Name, err)
+			}
+		}
+	}
+
+	dd.Version = b.bin.GUID
+	dd.Packages = make(map[string]deployment.DeploymentPackage)
+
 	stop()
 
-	return b.installPackages(&m, pkgs, pd)
+	if err := b.installPackages(&m, dd, pkgs, pd); err != nil {
+		return err
+	}
+
+	if err := dd.Save(); err != nil {
+		return fmt.Errorf("save deployment: %w", err)
+	}
+
+	return nil
 }
 
 func (b *bootstrapper) installPackages(
 	mirror *rbxbin.Mirror,
+	dd *deployment.DeploymentData,
 	pkgs []rbxbin.Package,
 	pdirs rbxbin.PackageDirectories,
 ) error {
@@ -155,10 +198,10 @@ func (b *bootstrapper) installPackages(
 	finished := int64(0)
 	group := new(errgroup.Group)
 
-	b.message(L("Installing Packages"), "count", len(pkgs), "dir", b.dir)
+	b.message(L("Installing Packages"), "count", len(pkgs))
 	for _, pkg := range pkgs {
 		group.Go(func() error {
-			if err := b.installPackage(mirror, pdirs, &pkg); err != nil {
+			if err := b.installPackage(mirror, dd, pdirs, &pkg); err != nil {
 				return err
 			}
 
@@ -171,24 +214,20 @@ func (b *bootstrapper) installPackages(
 		})
 	}
 
-	if err := group.Wait(); err != nil {
-		os.RemoveAll(b.dir)
-		return err
-	}
-
-	return nil
+	return group.Wait()
 }
 
 func (b *bootstrapper) installPackage(
 	mirror *rbxbin.Mirror,
+	dd *deployment.DeploymentData,
 	pdirs rbxbin.PackageDirectories,
 	pkg *rbxbin.Package,
 ) error {
-	slog := slog.With("name", pkg.Name)
+	log := slog.With("name", pkg.Name)
 
 	switch pkg.Name {
 	case "RobloxStudioInstaller.exe":
-		slog.Warn("Skipping package!")
+		log.Warn("Skipping package!")
 		return nil
 	}
 
@@ -200,7 +239,7 @@ func (b *bootstrapper) installPackage(
 
 	if err := pkg.Verify(src); err != nil {
 		url := mirror.PackageURL(b.bin, pkg.Name)
-		slog.Info("Downloading package", "sum", pkg.Checksum)
+		log.Info("Downloading package", "sum", pkg.Checksum)
 		if err := netutil.Download(url, src); err != nil {
 			return err
 		}
@@ -209,29 +248,6 @@ func (b *bootstrapper) installPackage(
 		}
 	}
 
-	slog.Info("Extracting package", "dest", dst)
-	return pkg.Extract(src, filepath.Join(b.dir, dst))
-}
-
-func removeUniqueFiles(dir string, included []string) {
-	files, err := os.ReadDir(dir)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return
-		}
-		slog.Error("Failed to cleanup directory", "dir", dir, "err", err)
-		return
-	}
-
-	for _, file := range files {
-		if slices.Contains(included, file.Name()) {
-			continue
-		}
-
-		slog.Info("Removing unique file", "dir", dir, "file", file.Name())
-		if err := os.RemoveAll(filepath.Join(dir, file.Name())); err != nil {
-			slog.Error("Failed to cleanup file", "err", err)
-			break
-		}
-	}
+	log.Info("Extracting package", "dest", dst)
+	return dd.ExtractPackage(pkg, src, dst)
 }

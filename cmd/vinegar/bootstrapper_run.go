@@ -13,6 +13,7 @@ import (
 	"codeberg.org/puregotk/puregotk/v4/glib"
 	. "github.com/pojntfx/go-gettext/pkg/i18n"
 	"github.com/sewnie/wine"
+	"github.com/vinegarhq/vinegar/internal/dirs"
 	"github.com/vinegarhq/vinegar/internal/gutil"
 )
 
@@ -20,7 +21,7 @@ var msgUnexpectedExit = "Studio has been terminated or has exited unexpectedly,"
 	" possibly due to too much memory usage or an unexpected software fault."
 
 func (b *bootstrapper) commandPath() string {
-	return filepath.Join(b.dir, "RobloxStudioBeta.exe")
+	return filepath.Join(dirs.Deployment, "RobloxStudioBeta.exe")
 }
 
 func (b *bootstrapper) command(args ...string) (*wine.Cmd, error) {

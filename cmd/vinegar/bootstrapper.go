@@ -35,7 +35,6 @@ type bootstrapper struct {
 	status gtk.Label
 	info   gtk.Label
 
-	dir string
 	bin *rbxbin.Deployment
 
 	// amount of Roblox processes that are open

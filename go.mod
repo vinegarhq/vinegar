@@ -18,7 +18,7 @@ require (
 	github.com/pojntfx/go-gettext v0.4.2
 	github.com/sewnie/rbxbin v0.0.0-20260624173958-14ca138004f5
 	github.com/sewnie/rbxweb v0.0.0-20250923154144-a174c75bba5d
-	github.com/sewnie/wine v0.0.0-20261201150613-b6549e9f8783
+	github.com/sewnie/wine v0.0.0-20261216151448-b8755eaba750
 	github.com/ulikunitz/xz v0.5.18
 	golang.org/x/sys v0.50.0
 )

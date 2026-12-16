@@ -23,8 +23,8 @@ import (
 )
 
 var (
-	studioRegPath = `HKCU\Software\Roblox\RobloxStudio`
-	backupExport  = filepath.Join(dirs.Data, "settings.reg")
+	studioRegPathLocal = `Software\Roblox\RobloxStudio`
+	backupExport       = filepath.Join(dirs.Data, "settings.reg")
 )
 
 type bootstrapper struct {
@@ -116,13 +116,13 @@ func (b *bootstrapper) backupSettings() error {
 	// in the registry. This is problematic for [Prefix.RegistryQuery]
 	// as it is infeasible to parse. Grab the entire registry instead.
 
-	r, err := b.pfx.Registry()
+	r, err := b.pfx.RegistryOpenKey(`HKCU`)
 	if err != nil {
 		return fmt.Errorf("query: %w", err)
 	}
 
 	stripped := wine.NewRegistryKey(`HKCU\`)
-	s := r.Query(studioRegPath)
+	s := r.Query(studioRegPathLocal)
 	if s == nil {
 		// were to be added to a key, HKCU gets deleted :p
 		slog.Warn("Nothing to backup!")

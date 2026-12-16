@@ -153,7 +153,7 @@ func (a *app) startup(_ gio.Application) {
 	a.applyConfig()
 
 	sm := a.GetStyleManager()
-	cb := a.updateWineTheme
+	cb := a.updateWineUI
 	sm.ConnectSignal("notify::dark", &cb)
 }
 

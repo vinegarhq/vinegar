@@ -145,17 +145,25 @@ func (m *manager) connectElements() {
 	scaleApply := gutil.GetObject[gtk.Button](b, "dpi_apply")
 	gutil.ConnectSignal(&scaleApply.Widget, "clicked", func() {
 		m.errThread(func() error {
-			if err := m.pfx.RegistryAdd(`HKEY_CURRENT_USER\Control Panel\Desktop`,
-				"LogPixels", uint32(scale.GetValue())); err != nil {
+			if err := m.pfx.RegistryAdd(desktopRegPath,
+				desktopDPIName, uint32(scale.GetValue())); err != nil {
 				return fmt.Errorf("scale set: %w, err")
 			}
 			m.pfx.Kill() // DPI changes must apply instantly
+			slog.Info("Updated Wine DPI", "scale", scale.GetValue())
+
 			return nil
 		})
 	})
 	signalSave(&auto.Widget, "notify::enable-expansion", func() {
 		cfg.AutoScale = !auto.GetExpanded()
 	})
+	if u, _ := m.pfx.RegistryOpenKey("HKCU"); u == nil {
+	} else if d := u.Query(desktopRegPathLocal); d != nil {
+		if v := d.GetValue(desktopDPIName); v != nil {
+			scale.SetValue(float64(v.Data.(uint32)))
+		}
+	}
 	simpleEntry("launcher_row", &cfg.Launcher)
 
 	simpleSwitch("discord_row", &cfg.DiscordRPC)

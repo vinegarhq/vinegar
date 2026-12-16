@@ -24,6 +24,10 @@ import (
 
 var (
 	updateCheck = time.Hour * 24 * 6
+
+	desktopRegPathLocal = `Control Panel\Desktop`
+	desktopRegPath      = `HKCU\` + desktopRegPathLocal
+	desktopDPIName      = `LogPixels`
 )
 
 // Reports whether a Wine Prefix was initialized.
@@ -58,7 +62,7 @@ chicken:
 	if err := a.pfx.Prepare(); err != nil {
 		return firstRun, err
 	}
-	a.updateWineTheme()
+	a.updateWineUI()
 
 	// Do _not_ do this on prefixes that already exist, only new ones,
 	// as to not discard the existing appdata directory.
@@ -208,15 +212,12 @@ func (a *app) handleWineLog(line string) {
 	slog.Log(context.Background(), logging.LevelWine.Level(), line)
 }
 
-func (a *app) updateWineTheme() {
+func (a *app) updateWineUI() {
 	// If the studio theme is "Default", the wine theme change will effect
 	// studio as well.
+	hkcu := wine.RegistryKey{Name: "HKEY_CURRENT_USER"}
 
-	if !a.pfx.Running() {
-		slog.Debug("Not changing theme: Wine is not running")
-	}
-	root := wine.RegistryKey{Name: "HKEY_CURRENT_USER"}
-	v := root.Add(`Software\Microsoft\Windows\CurrentVersion`)
+	v := hkcu.Add(`Software\Microsoft\Windows\CurrentVersion`)
 	pz := v.Add(`Themes\Personalize`)
 	mgr := v.Add(`ThemeManager`)
 
@@ -232,24 +233,33 @@ func (a *app) updateWineTheme() {
 	mgr.SetValue("LoadedBefore", "0")
 	mgr.SetValue("ThemeActive", "0")
 	if a.GetStyleManager().GetDark() {
-		root.Add(`Control Panel\Colors`).Values = darkThemeValues
+		hkcu.Add(`Control Panel\Colors`).Values = darkThemeValues
 		pz.SetValue("AppsUseLightTheme", uint32(0))
 		pz.SetValue("SystemUsesLightTheme", uint32(0))
 	} else {
-		root.Add(`Control Panel\Colors`).Values = lightThemeValues
+		hkcu.Add(`Control Panel\Colors`).Values = lightThemeValues
 		pz.SetValue("AppsUseLightTheme", uint32(1))
 		pz.SetValue("SystemUsesLightTheme", uint32(1))
 	}
+	log := slog.With("dark", a.GetStyleManager().GetDark())
 
-	slog.Debug("Changing Wine's theme", "dark", a.GetStyleManager().GetDark())
-	if err := a.pfx.RegistryImportKey(&root); err != nil {
-		slog.Error("Failed to change Wine's theme", "err", err)
+	if a.cfg.Studio.AutoScale {
+		dpi := 96.0 * a.boot.win.GetNative().GetSurface().GetScale()
+		hkcu.Add(desktopRegPathLocal).SetValue(desktopDPIName, uint32(dpi))
+		log = log.With("dpi", dpi)
+	}
+
+	log.Info("Updating Wine's UI")
+	if err := a.pfx.RegistryImportKey(&hkcu); err != nil {
+		log.Error("Failed to change Wine's theme", "err", err)
 	}
 
 	// Modifying the registry manually triggers no events. To make Studio
 	// refresh its theme, run a small application to open a GUI for just a
 	// second. Yes this results in a flicker and requires the user to
 	// focus on Studio, but there's no other way to allow live updates :/
+	//
+	// If the DPI changes and Studio is already running, nothing can be done.
 	if a.boot.count > 0 {
 		_ = a.pfx.Wine("start", "cmd", "/c", "exit").Run()
 	}

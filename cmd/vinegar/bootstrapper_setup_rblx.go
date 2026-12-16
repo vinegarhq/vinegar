@@ -62,6 +62,7 @@ func (b *bootstrapper) updateDeployment() error {
 	// installing Roblox, the executable would be missing or corrupt.
 	f, err := peutil.Open(b.commandPath())
 	if err == nil {
+		stop()
 		f.Close()
 		b.message(L("Up to date"), "guid", b.bin.GUID)
 		return nil
@@ -72,11 +73,10 @@ func (b *bootstrapper) updateDeployment() error {
 	// Remove all other deployments
 	removeUniqueFiles(dirs.Versions, []string{b.bin.GUID})
 
+	stop()
 	if err := os.MkdirAll(dirs.Downloads, 0o755); err != nil {
 		return err
 	}
-
-	stop()
 
 	if err := b.installDeployment(); err != nil {
 		return err

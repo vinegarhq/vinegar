@@ -168,7 +168,8 @@ func (b *bootstrapper) webViewVersion(offline *wine.Registry) string {
 // will prepare the WebView installer, prior to initializing the wineprefix
 // and running the installer.
 func (b *bootstrapper) downloadWebView(installed string) error {
-	defer b.performing()()
+	stop := b.performing()
+	defer stop()
 	inst := b.webViewInstaller()
 	if installed == b.cfg.Studio.WebView || b.cfg.Studio.WebView == "" {
 		return nil
@@ -191,6 +192,7 @@ func (b *bootstrapper) downloadWebView(installed string) error {
 	}
 
 	b.message(L("Downloading WebView"), "catalog", d.Delivery.CatalogID)
+	stop()
 	return netutil.DownloadProgress(d.URL, inst, &b.pbar)
 }
 
@@ -199,6 +201,7 @@ func (b *bootstrapper) downloadWebView(installed string) error {
 // version of WebView will be uninstalled before any installation.
 func (b *bootstrapper) installWebView(installed string) error {
 	version := b.cfg.Studio.WebView
+	defer b.performing()()
 
 	b.message(L("Checking WebView"), "against", version)
 
@@ -214,7 +217,6 @@ func (b *bootstrapper) installWebView(installed string) error {
 
 	inst := b.webViewInstaller()
 	b.message(L("Installing WebView"), "version", version, "path", inst)
-	defer b.performing()()
 
 	return webview2.Install(b.pfx, inst)
 }

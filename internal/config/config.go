@@ -32,11 +32,11 @@ const (
 
 // Order must be the same as the renderer model in the configurator.
 var RendererValues = []string{
-	"D3D11",
-	"D3D11FL10",
 	"DXVK",
 	"DXVK-Sarek",
 	"Vulkan",
+	"D3D11FL10",
+	"D3D11",
 }
 
 type Studio struct {

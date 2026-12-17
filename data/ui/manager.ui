@@ -138,11 +138,11 @@
                                 <property name="model">
                                   <object class="GtkStringList">
                                     <items>
-                                      <item>WineD3D11</item>
-                                      <item>WineD3D10</item>
                                       <item>DXVK</item>
                                       <item>DXVK-Sarek</item>
                                       <item>Vulkan</item>
+                                      <item>WineD3D10</item>
+                                      <item>WineD3D11</item>
                                     </items>
                                   </object>
                                 </property>

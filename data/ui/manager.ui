@@ -193,7 +193,7 @@
                                       </object>
                                     </property>
                                     <property name="subtitle">Set a custom DPI</property>
-                                    <property name="title">Scaling Factor</property>
+                                    <property name="title">DPI Level</property>
                                     <child type="suffix">
                                       <object class="GtkButton" id="dpi_apply">
                                         <property name="icon-name">adw-entry-apply-symbolic</property>

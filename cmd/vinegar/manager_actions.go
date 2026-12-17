@@ -69,6 +69,10 @@ func (m *manager) deletePrefixes() error {
 }
 
 func (m *manager) deleteDeployments() error {
+	if err := os.RemoveAll(dirs.Deployment); err != nil {
+		return err
+	}
+	// TODO: kept until future release
 	if err := os.RemoveAll(dirs.Versions); err != nil {
 		return err
 	}

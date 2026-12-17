@@ -181,7 +181,7 @@
                                 <property name="enable-expansion">False</property>
                                 <property name="show-enable-switch">True</property>
                                 <property name="subtitle">Handle DPI scaling to your input or desktop</property>
-                                <property name="title">Manual HiDPI Scaling</property>
+                                <property name="title">Manual DPI Scaling</property>
                                 <child>
                                   <object class="AdwSpinRow" id="dpi_spin">
                                     <property name="adjustment">

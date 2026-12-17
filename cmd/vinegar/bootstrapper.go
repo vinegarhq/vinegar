@@ -182,7 +182,7 @@ func (b *bootstrapper) handleRobloxLog(line string) {
 		b.count = 0 // Prevent race condition by prefix kill guard
 		b.errThread(func() error {
 			// Reinstall studio by re-running the bootstrapper routine
-			if err := os.RemoveAll(dirs.Versions); err != nil {
+			if err := os.RemoveAll(dirs.Deployment); err != nil {
 				return fmt.Errorf("remove corrupt: %w", err)
 			}
 			defer b.Release()

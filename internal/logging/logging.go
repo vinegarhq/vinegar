@@ -163,7 +163,7 @@ func (h *Handler) WithGroup(name string) slog.Handler {
 // NewTextHandler is a wrapper for [tint.NewHandler] for handling the custom log
 // levels exported in this package.
 func NewTextHandler(w io.Writer, color bool) slog.Handler {
-	return tint.NewHandler(w, &tint.Options{
+	return tint.NewTextHandler(w, &tint.Options{
 		Level:      &LoggerLevel,
 		TimeFormat: time.TimeOnly,
 		NoColor:    !color,

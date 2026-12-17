@@ -42,7 +42,7 @@ func (a *app) prepareWine() (bool, error) {
 		// Use the modified time of the Kombucha symlink as a "last checked"
 		// marker, and abort if the Wine executable is corrupt.
 		if err == nil && cmd.Err == nil &&
-			time.Now().Sub(stat.ModTime()) < updateCheck {
+			time.Since(stat.ModTime()) < updateCheck {
 			goto chicken
 		}
 

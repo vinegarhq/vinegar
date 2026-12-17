@@ -66,7 +66,7 @@ func runWineCmd(args ...string) (int, error) {
 
 	cmd := pfx.Wine(args[0], args[1:]...)
 	cmd.Stdin = os.Stdin
-	cmd.Dir = dirs.Versions
+	cmd.Dir = dirs.Data
 
 	// Require the Wineprefix to be setup properly via the normal
 	// app context.
@@ -77,9 +77,8 @@ func runWineCmd(args ...string) (int, error) {
 	}
 
 	// Set the working directory in a currently installed deployment
-	// by default and fallback to the versions directory otherwise
-	if m, err := filepath.Glob(dirs.Versions + `/version-*`); err == nil && len(m) > 0 {
-		cmd.Dir = m[0]
+	if _, err := os.Stat(dirs.Deployment); err == nil {
+		cmd.Dir = dirs.Deployment
 	}
 
 	err = cmd.Run()

@@ -53,7 +53,11 @@ func (b *bootstrapper) updateDeployment() error {
 		"guid", b.bin.GUID, "channel", b.bin.Channel)
 
 	dd, err := deployment.New()
+	if err == nil {
+		_, err = os.Stat(b.commandPath())
+	}
 	if err != nil {
+		dd = nil
 		err = fmt.Errorf("deployment: %w", err)
 
 		if !errors.Is(err, os.ErrNotExist) {

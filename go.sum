@@ -35,8 +35,8 @@ github.com/sewnie/rbxbin v0.0.0-20260624173958-14ca138004f5 h1:qV8tSjfM4tHTa59X4
 github.com/sewnie/rbxbin v0.0.0-20260624173958-14ca138004f5/go.mod h1:gXO8Z0B62sjfHzkdl9vCt+DzOaSy97wrSCcVj/LjOpw=
 github.com/sewnie/rbxweb v0.0.0-20250923154144-a174c75bba5d h1:9+O1OzqsVhNJVPewE7oJqVymRlm+ej8iArdafc7vfKs=
 github.com/sewnie/rbxweb v0.0.0-20250923154144-a174c75bba5d/go.mod h1:nSfgVAspLMsixAWAfuTXAjBsiTyMchPxTx+jD3TrM20=
-github.com/sewnie/wine v0.0.0-20261216224633-869ee1794eca h1:34Gwd7OMWwjHedh99gNKArd1jSqDjPmxqIAuPGHhvTA=
-github.com/sewnie/wine v0.0.0-20261216224633-869ee1794eca/go.mod h1:Wynen8QVBT+aVlsqiSLes3MM0zi2zfY4Ipq817/VPiI=
+github.com/sewnie/wine v0.0.0-20261219221624-d3e283dbd3a4 h1:nJBH97AHnS9SPR4+h14zGxOKyH32sO0Aei50aIdDIBQ=
+github.com/sewnie/wine v0.0.0-20261219221624-d3e283dbd3a4/go.mod h1:Wynen8QVBT+aVlsqiSLes3MM0zi2zfY4Ipq817/VPiI=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
 github.com/ulikunitz/xz v0.5.18 h1:N5hrSL8tezzRkkJpxFtrPuyyHI18rRDtjN/lbDhuKT0=

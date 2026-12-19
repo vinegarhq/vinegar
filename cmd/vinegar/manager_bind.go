@@ -145,9 +145,13 @@ func (m *manager) connectElements() {
 	scaleApply := gutil.GetObject[gtk.Button](b, "dpi_apply")
 	gutil.ConnectSignal(&scaleApply.Widget, "clicked", func() {
 		m.errThread(func() error {
+			if _, err := m.prepareWine(); err != nil {
+				return err
+			}
+
 			if err := m.pfx.RegistryAdd(desktopRegPath,
 				desktopDPIName, uint32(scale.GetValue())); err != nil {
-				return fmt.Errorf("scale set: %w, err")
+				return fmt.Errorf("scale set: %w", err)
 			}
 			m.pfx.Kill() // DPI changes must apply instantly
 			slog.Info("Updated Wine DPI", "scale", scale.GetValue())

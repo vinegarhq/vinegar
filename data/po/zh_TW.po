@@ -2,13 +2,21 @@ msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-05-31 03:00+0800\n"
-"PO-Revision-Date: 2026-05-31 09:37+0800\n"
+"PO-Revision-Date: 2026-12-29 01:15+0800\n"
 "Last-Translator: Peter Dave Hello <hsu@peterdavehello.org>\n"
 "Language-Team: \n"
 "Language: zh_TW\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: cmd/vinegar/app.go:129
+msgid ""
+"This system does not meet the minimum requirements to run Roblox Studio. "
+"It is recommended to run Vinegar with sufficient memory and graphics."
+msgstr ""
+"此系統未達 Roblox Studio 的最低需求。建議在記憶體充足且顯示效能足夠的"
+"系統上執行 Vinegar。"
 
 #: cmd/vinegar/app.go:228
 msgid "Something went wrong"
@@ -41,6 +49,13 @@ msgstr "已更新 Wine"
 #: cmd/vinegar/bootstrapper_roblosec.go:25
 msgid "Acquiring user authentication"
 msgstr "正在取得使用者驗證"
+
+#: cmd/vinegar/bootstrapper_run.go:20
+msgid ""
+"Studio has been terminated or has exited unexpectedly, possibly due to too "
+"much memory usage or an unexpected software fault."
+msgstr ""
+"Studio 已遭終止或意外結束，可能是因為記憶體用量過高或軟體發生未預期的錯誤。"
 
 #: cmd/vinegar/bootstrapper_run.go:61
 msgid "Launching Studio"
@@ -117,6 +132,10 @@ msgstr "正在擷取套件清單"
 #: cmd/vinegar/bootstrapper_setup_rblx.go:138
 msgid "Fetching Installation Directives"
 msgstr "正在擷取安裝指示"
+
+#: cmd/vinegar/bootstrapper_setup_rblx.go:155
+msgid "Cleaning Packages"
+msgstr "正在清理套件"
 
 #: cmd/vinegar/bootstrapper_setup_rblx.go:158
 msgid "Installing Packages"
